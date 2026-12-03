@@ -1,7 +1,11 @@
 import 'dart:async';
 
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
+
 /// In-memory dummy authentication service mirroring score_app's AuthService API.
 class AuthService {
+  final FirebaseAuth _auth = FirebaseAuth.instance;
   final Duration simulatedLatency;
 
   String? _userId;
@@ -10,9 +14,7 @@ class AuthService {
   final StreamController<String?> _authStateController =
       StreamController<String?>.broadcast();
 
-  AuthService({
-    this.simulatedLatency = const Duration(milliseconds: 350),
-  });
+  AuthService({this.simulatedLatency = const Duration(milliseconds: 350)});
 
   Stream<String?> get authStateChanges => _authStateController.stream;
   String? get currentUserId => _userId;
@@ -24,22 +26,44 @@ class AuthService {
     required String email,
     required String password,
   }) async {
-    if (simulatedLatency > Duration.zero) {
-      await Future<void>.delayed(simulatedLatency);
-    }
-    final cleanEmail = email.trim();
-    if (password.length < 6) {
-      throw Exception('Password must be at least 6 characters.');
-    }
-    if (cleanEmail.toLowerCase() == 'error@scora.com') {
-      throw Exception('Invalid email or password.');
-    }
+    try {
+      final cleanEmail = email.trim();
+      if (password.length < 6) {
+        throw Exception('Password must be at least 6 characters.');
+      }
 
-    _userId = 'dummy_user_${cleanEmail.hashCode.abs()}';
-    _userEmail = cleanEmail;
-    _displayName = cleanEmail.split('@').first;
-    _authStateController.add(_userId);
-    return true;
+      final result = await _auth.signInWithEmailAndPassword(
+        email: cleanEmail,
+        password: password,
+      );
+
+      _userId = result.user?.uid;
+      _userEmail = result.user?.email;
+      _displayName = result.user?.displayName;
+      _authStateController.add(_userId);
+      return true;
+    } on FirebaseAuthException catch (e) {
+      switch (e.code) {
+        case 'user-not-found':
+          debugPrint('No user found with this email.');
+          break;
+        case 'wrong-password':
+          debugPrint('Incorrect password for this user.');
+          break;
+        case 'invalid-email':
+          debugPrint('The email address is not valid.');
+          break;
+        case 'network-request-failed':
+          debugPrint('Check your internet connection.');
+          break;
+        default:
+          debugPrint('An unexpected error occurred: ${e.code}');
+      }
+      return false;
+    } catch (e) {
+      debugPrint('Error signing in: $e');
+      return false;
+    }
   }
 
   Future<bool> signUpWithEmailAndPassword({
@@ -47,24 +71,40 @@ class AuthService {
     required String password,
     String? displayName,
   }) async {
-    if (simulatedLatency > Duration.zero) {
-      await Future<void>.delayed(simulatedLatency);
-    }
-    final cleanEmail = email.trim();
-    if (password.length < 6) {
-      throw Exception('Password must be at least 6 characters.');
-    }
-    if (cleanEmail.toLowerCase() == 'error@scora.com') {
-      throw Exception('An account already exists with that email.');
-    }
+    try {
+      final cleanEmail = email.trim();
+      if (password.length < 6) {
+        throw Exception('Password must be at least 6 characters.');
+      }
 
-    _userId = 'dummy_user_${cleanEmail.hashCode.abs()}';
-    _userEmail = cleanEmail;
-    _displayName = (displayName != null && displayName.trim().isNotEmpty)
-        ? displayName.trim()
-        : cleanEmail.split('@').first;
-    _authStateController.add(_userId);
-    return true;
+      final result = await _auth.createUserWithEmailAndPassword(
+        email: cleanEmail,
+        password: password,
+      );
+
+      User? user = result.user;
+      if (user != null) {
+        await user.updateDisplayName(displayName);
+      }
+
+      _userId = user?.uid;
+      _userEmail = user?.email;
+      _displayName = user?.displayName;
+      _authStateController.add(_userId);
+
+      return true;
+    } on FirebaseAuthException catch (e) {
+      // Handle specific error codes
+      if (e.code == 'weak-password') {
+        debugPrint('The password provided is too weak.');
+      } else if (e.code == 'email-already-in-use') {
+        debugPrint('An account already exists with that email.');
+      }
+      return false;
+    } catch (e) {
+      debugPrint(e.toString());
+      return false;
+    }
   }
 
   Future<bool> signInWithGoogle() async {
