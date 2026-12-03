@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "213390969987",
+    "project_id": "scora-65cad",
+    "storage_bucket": "scora-65cad.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:213390969987:android:4dfd8919dc0cb7b6a35fb6",
+        "android_client_info": {
+          "package_name": "com.example.scora"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCt-_nUSc5Dm8yQC1LkNR52t8XeahwB9EQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
