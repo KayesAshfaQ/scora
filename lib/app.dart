@@ -36,7 +36,7 @@ class _AppState extends State<App> {
   @override
   void initState() {
     super.initState();
-    _router = widget.router ?? AppRouter.createRouter();
+    _router = widget.router ?? AppRouter.router;
   }
 
   @override
