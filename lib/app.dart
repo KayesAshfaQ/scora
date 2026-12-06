@@ -1,9 +1,9 @@
-import 'package:firebase_core/firebase_core.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-import 'app/core/data/mock_live_data_store.dart';
+import 'app/core/data/firestore_live_data_store.dart';
+import 'app/core/data/live_data_store.dart';
 import 'app/core/router/app_router.dart';
 import 'app/core/services/auth_service.dart';
 import 'app/core/theme/app_theme.dart';
@@ -20,16 +20,11 @@ import 'app/features/standings/data/standings_repository.dart';
 import 'app/features/standings/providers/standings_provider.dart';
 
 class App extends StatefulWidget {
-  final MockLiveDataStore? store;
+  final LiveDataStore? store;
   final AuthService? authService;
   final GoRouter? router;
 
-  const App({
-    super.key,
-    this.store,
-    this.authService,
-    this.router,
-  });
+  const App({super.key, this.store, this.authService, this.router});
 
   @override
   State<App> createState() => _AppState();
@@ -57,10 +52,10 @@ class _AppState extends State<App> {
     return MultiProvider(
       providers: [
         if (widget.store != null)
-          Provider<MockLiveDataStore>.value(value: widget.store!)
+          Provider<LiveDataStore>.value(value: widget.store!)
         else
-          Provider<MockLiveDataStore>(
-            create: (_) => MockLiveDataStore(),
+          Provider<LiveDataStore>(
+            create: (_) => FirestoreLiveDataStore(),
             dispose: (_, store) => store.dispose(),
           ),
         if (widget.authService != null)
@@ -70,16 +65,16 @@ class _AppState extends State<App> {
             create: (_) => AuthService(),
             dispose: (_, service) => service.dispose(),
           ),
-        ProxyProvider<MockLiveDataStore, FixturesRepository>(
+        ProxyProvider<LiveDataStore, FixturesRepository>(
           update: (_, store, _) => FixturesRepository(store: store),
         ),
-        ProxyProvider<MockLiveDataStore, CompetitionsRepository>(
+        ProxyProvider<LiveDataStore, CompetitionsRepository>(
           update: (_, store, _) => CompetitionsRepository(store: store),
         ),
-        ProxyProvider<MockLiveDataStore, StandingsRepository>(
+        ProxyProvider<LiveDataStore, StandingsRepository>(
           update: (_, store, _) => StandingsRepository(store: store),
         ),
-        ProxyProvider<MockLiveDataStore, MatchDetailRepository>(
+        ProxyProvider<LiveDataStore, MatchDetailRepository>(
           update: (_, store, _) => MatchDetailRepository(store: store),
         ),
         ChangeNotifierProxyProvider<AuthService, AuthProvider>(
@@ -94,8 +89,10 @@ class _AppState extends State<App> {
           update: (_, repo, previous) =>
               previous ?? FixturesProvider(repository: repo),
         ),
-        ChangeNotifierProxyProvider<CompetitionsRepository,
-            CompetitionsProvider>(
+        ChangeNotifierProxyProvider<
+          CompetitionsRepository,
+          CompetitionsProvider
+        >(
           create: (context) => CompetitionsProvider(
             repository: context.read<CompetitionsRepository>(),
           ),
@@ -109,8 +106,7 @@ class _AppState extends State<App> {
           update: (_, repo, previous) =>
               previous ?? StandingsProvider(repository: repo),
         ),
-        ChangeNotifierProxyProvider<MatchDetailRepository,
-            MatchDetailProvider>(
+        ChangeNotifierProxyProvider<MatchDetailRepository, MatchDetailProvider>(
           create: (context) => MatchDetailProvider(
             repository: context.read<MatchDetailRepository>(),
           ),
@@ -120,9 +116,7 @@ class _AppState extends State<App> {
         ChangeNotifierProvider<NotificationProvider>(
           create: (_) => NotificationProvider(),
         ),
-        ChangeNotifierProvider<ThemeProvider>(
-          create: (_) => ThemeProvider(),
-        ),
+        ChangeNotifierProvider<ThemeProvider>(create: (_) => ThemeProvider()),
       ],
       child: Consumer<ThemeProvider>(
         builder: (context, themeProvider, _) {

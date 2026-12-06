@@ -15,7 +15,7 @@ class TeamBrief {
 
   factory TeamBrief.fromJson(Map<String, dynamic> json) {
     return TeamBrief(
-      id: json['id'] as int? ?? 0,
+      id: (json['id'] as num?)?.toInt() ?? 0,
       name: json['name'] as String? ?? 'Unknown Team',
       shortName: json['shortName'] as String?,
       tla: json['tla'] as String?,

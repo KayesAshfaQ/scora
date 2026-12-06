@@ -1,9 +1,8 @@
+import '../../../core/data/live_data_store.dart';
 import '../../../core/models/models.dart';
 
-import '../../../core/data/mock_live_data_store.dart';
-
 class StandingsRepository {
-  final MockLiveDataStore store;
+  final LiveDataStore store;
 
   StandingsRepository({required this.store});
 

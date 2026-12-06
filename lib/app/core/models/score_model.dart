@@ -7,8 +7,8 @@ class ScoreTime {
   factory ScoreTime.fromJson(Map<String, dynamic>? json) {
     if (json == null) return const ScoreTime();
     return ScoreTime(
-      home: json['home'] as int?,
-      away: json['away'] as int?,
+      home: (json['home'] as num?)?.toInt(),
+      away: (json['away'] as num?)?.toInt(),
     );
   }
 
@@ -42,17 +42,29 @@ class ScoreModel {
         halfTime: ScoreTime(),
       );
     }
+    final fullTimeRaw = json['fullTime'];
+    final halfTimeRaw = json['halfTime'];
     return ScoreModel(
       winner: json['winner'] as String?,
       duration: json['duration'] as String?,
-      fullTime: ScoreTime.fromJson(json['fullTime'] as Map<String, dynamic>?),
-      halfTime: ScoreTime.fromJson(json['halfTime'] as Map<String, dynamic>?),
+      fullTime: ScoreTime.fromJson(
+        fullTimeRaw is Map ? Map<String, dynamic>.from(fullTimeRaw) : null,
+      ),
+      halfTime: ScoreTime.fromJson(
+        halfTimeRaw is Map ? Map<String, dynamic>.from(halfTimeRaw) : null,
+      ),
     );
   }
 
+  /// Parses nested `score` map (Phase 1 Firestore schema) with fallback to flat fields.
   factory ScoreModel.fromFirestore(Map<String, dynamic> json) {
-    final home = json['homeScore'] as int?;
-    final away = json['awayScore'] as int?;
+    final nestedScore = json['score'];
+    if (nestedScore is Map) {
+      return ScoreModel.fromJson(Map<String, dynamic>.from(nestedScore));
+    }
+
+    final home = (json['homeScore'] as num?)?.toInt();
+    final away = (json['awayScore'] as num?)?.toInt();
     return ScoreModel(
       winner: json['winner'] as String?,
       duration: 'REGULAR',

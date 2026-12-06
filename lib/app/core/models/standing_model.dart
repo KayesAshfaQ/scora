@@ -28,18 +28,21 @@ class StandingEntry {
   });
 
   factory StandingEntry.fromJson(Map<String, dynamic> json) {
+    final teamRaw = json['team'];
     return StandingEntry(
-      position: json['position'] as int? ?? 0,
-      team: TeamBrief.fromJson(json['team'] as Map<String, dynamic>? ?? {}),
-      playedGames: json['playedGames'] as int? ?? 0,
+      position: (json['position'] as num?)?.toInt() ?? 0,
+      team: TeamBrief.fromJson(
+        teamRaw is Map ? Map<String, dynamic>.from(teamRaw) : {},
+      ),
+      playedGames: (json['playedGames'] as num?)?.toInt() ?? 0,
       form: json['form'] as String?,
-      won: json['won'] as int? ?? 0,
-      draw: json['draw'] as int? ?? 0,
-      lost: json['lost'] as int? ?? 0,
-      points: json['points'] as int? ?? 0,
-      goalsFor: json['goalsFor'] as int? ?? 0,
-      goalsAgainst: json['goalsAgainst'] as int? ?? 0,
-      goalDifference: json['goalDifference'] as int? ?? 0,
+      won: (json['won'] as num?)?.toInt() ?? 0,
+      draw: (json['draw'] as num?)?.toInt() ?? 0,
+      lost: (json['lost'] as num?)?.toInt() ?? 0,
+      points: (json['points'] as num?)?.toInt() ?? 0,
+      goalsFor: (json['goalsFor'] as num?)?.toInt() ?? 0,
+      goalsAgainst: (json['goalsAgainst'] as num?)?.toInt() ?? 0,
+      goalDifference: (json['goalDifference'] as num?)?.toInt() ?? 0,
     );
   }
 
@@ -72,15 +75,28 @@ class StandingTable {
   });
 
   factory StandingTable.fromJson(Map<String, dynamic> json) {
+    final rawRows = json['table'] as List<dynamic>?;
     return StandingTable(
       stage: json['stage'] as String? ?? 'REGULAR_SEASON',
       type: json['type'] as String? ?? 'TOTAL',
       group: json['group'] as String?,
-      table: (json['table'] as List<dynamic>?)
-              ?.map((e) => StandingEntry.fromJson(e as Map<String, dynamic>))
+      table: rawRows
+              ?.whereType<Map>()
+              .map((e) => StandingEntry.fromJson(Map<String, dynamic>.from(e)))
               .toList() ??
           [],
     );
+  }
+
+  /// Parses the `tables` array stored on a Firestore `standings/{code}` document.
+  static List<StandingTable> listFromFirestore(Map<String, dynamic>? data) {
+    if (data == null) return const [];
+    final rawTables = data['tables'] as List<dynamic>?;
+    if (rawTables == null) return const [];
+    return rawTables
+        .whereType<Map>()
+        .map((e) => StandingTable.fromJson(Map<String, dynamic>.from(e)))
+        .toList();
   }
 
   Map<String, dynamic> toJson() => {

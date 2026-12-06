@@ -3,10 +3,11 @@ import 'dart:math';
 
 import '../constants/competition_constants.dart';
 import '../models/models.dart';
+import 'live_data_store.dart';
 
 /// In-memory reactive store that serves dummy fixtures and standings
 /// and simulates live match progression (minutes, half-time, goals, full-time).
-class MockLiveDataStore {
+class MockLiveDataStore implements LiveDataStore {
   final bool enableLiveSimulation;
   final Duration simulatedLatency;
 
@@ -35,7 +36,41 @@ class MockLiveDataStore {
     }
   }
 
+  /// Streams ordered competition metadata for filter chips and headers.
+  @override
+  Stream<List<CompetitionBrief>> watchCompetitions() async* {
+    if (simulatedLatency > Duration.zero) {
+      await Future<void>.delayed(simulatedLatency);
+    }
+    yield _buildCompetitions();
+  }
+
+  /// One-time fetch of competition metadata.
+  @override
+  Future<List<CompetitionBrief>> getCompetitions() async {
+    if (simulatedLatency > Duration.zero) {
+      await Future<void>.delayed(simulatedLatency);
+    }
+    return _buildCompetitions();
+  }
+
+  List<CompetitionBrief> _buildCompetitions() {
+    var order = 0;
+    return CompetitionConstants.freeCompetitions.entries.map((entry) {
+      final info = entry.value;
+      return CompetitionBrief(
+        id: 2000 + order,
+        name: info['name'] ?? entry.key,
+        code: entry.key,
+        country: info['country'],
+        flag: info['flag'],
+        sortOrder: order++,
+      );
+    }).toList();
+  }
+
   /// Streams matches for a specific local calendar date.
+  @override
   Stream<List<MatchModel>> watchMatchesByDate(DateTime date) async* {
     if (simulatedLatency > Duration.zero) {
       await Future<void>.delayed(simulatedLatency);
@@ -45,6 +80,7 @@ class MockLiveDataStore {
   }
 
   /// One-time fetch of matches for a specific local calendar date.
+  @override
   Future<List<MatchModel>> getMatchesByDate(DateTime date) async {
     if (simulatedLatency > Duration.zero) {
       await Future<void>.delayed(simulatedLatency);
@@ -53,6 +89,7 @@ class MockLiveDataStore {
   }
 
   /// Streams all matches for a competition code.
+  @override
   Stream<List<MatchModel>> watchCompetitionMatches(String code) async* {
     if (simulatedLatency > Duration.zero) {
       await Future<void>.delayed(simulatedLatency);
@@ -63,6 +100,7 @@ class MockLiveDataStore {
   }
 
   /// One-time fetch of competition matches.
+  @override
   Future<List<MatchModel>> getCompetitionMatches(String code) async {
     if (simulatedLatency > Duration.zero) {
       await Future<void>.delayed(simulatedLatency);
@@ -71,6 +109,7 @@ class MockLiveDataStore {
   }
 
   /// Streams a single match by ID.
+  @override
   Stream<MatchModel?> watchMatchDetail(int matchId) async* {
     if (simulatedLatency > Duration.zero) {
       await Future<void>.delayed(simulatedLatency);
@@ -80,6 +119,7 @@ class MockLiveDataStore {
   }
 
   /// One-time fetch of a single match.
+  @override
   Future<MatchModel?> getMatchDetail(int matchId) async {
     if (simulatedLatency > Duration.zero) {
       await Future<void>.delayed(simulatedLatency);
@@ -88,6 +128,7 @@ class MockLiveDataStore {
   }
 
   /// Streams standings for a competition code.
+  @override
   Stream<List<StandingTable>> watchStandings(String code) async* {
     if (simulatedLatency > Duration.zero) {
       await Future<void>.delayed(simulatedLatency);
@@ -97,6 +138,7 @@ class MockLiveDataStore {
   }
 
   /// One-time fetch of standings.
+  @override
   Future<List<StandingTable>> getStandings(String code) async {
     if (simulatedLatency > Duration.zero) {
       await Future<void>.delayed(simulatedLatency);
@@ -891,6 +933,7 @@ class MockLiveDataStore {
     );
   }
 
+  @override
   void dispose() {
     _simulationTimer?.cancel();
     _matchesController.close();

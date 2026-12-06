@@ -134,6 +134,7 @@ class LeagueEmblem extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.scoraColors;
     final flag =
+        competition.flag ??
         CompetitionConstants.freeCompetitions[competition.code]?['flag'];
 
     return Container(

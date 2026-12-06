@@ -1,9 +1,8 @@
+import '../../../core/data/live_data_store.dart';
 import '../../../core/models/models.dart';
 
-import '../../../core/data/mock_live_data_store.dart';
-
 class FixturesRepository {
-  final MockLiveDataStore store;
+  final LiveDataStore store;
 
   FixturesRepository({required this.store});
 

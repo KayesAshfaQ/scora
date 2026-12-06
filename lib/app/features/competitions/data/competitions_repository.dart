@@ -1,11 +1,18 @@
+import '../../../core/data/live_data_store.dart';
 import '../../../core/models/models.dart';
 
-import '../../../core/data/mock_live_data_store.dart';
-
 class CompetitionsRepository {
-  final MockLiveDataStore store;
+  final LiveDataStore store;
 
   CompetitionsRepository({required this.store});
+
+  Stream<List<CompetitionBrief>> watchCompetitions() {
+    return store.watchCompetitions();
+  }
+
+  Future<List<CompetitionBrief>> getCompetitions() {
+    return store.getCompetitions();
+  }
 
   Stream<List<MatchModel>> watchCompetitionMatches(String code) {
     return store.watchCompetitionMatches(code);

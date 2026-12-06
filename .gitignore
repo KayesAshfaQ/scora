@@ -46,3 +46,12 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Firebase & Admin Seed Scripts
+scripts/node_modules/
+scripts/.env
+*firebase-adminsdk*.json
+serviceAccountKey.json
+firebase-debug.log
+firestore-debug.log
+

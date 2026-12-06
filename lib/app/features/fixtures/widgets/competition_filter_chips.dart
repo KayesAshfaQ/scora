@@ -1,14 +1,16 @@
 import 'package:material_ui/material_ui.dart';
-import '../../../core/constants/competition_constants.dart';
 
+import '../../../core/models/models.dart';
 import '../../../core/theme/app_theme.dart';
 
 class CompetitionFilterChips extends StatelessWidget {
+  final List<CompetitionBrief> competitions;
   final String? selectedCode;
   final ValueChanged<String?> onSelected;
 
   const CompetitionFilterChips({
     super.key,
+    required this.competitions,
     required this.selectedCode,
     required this.onSelected,
   });
@@ -16,7 +18,6 @@ class CompetitionFilterChips extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.scoraColors;
-    final comps = CompetitionConstants.freeCompetitions;
 
     return Container(
       height: 44,
@@ -49,20 +50,18 @@ class CompetitionFilterChips extends StatelessWidget {
               showCheckmark: false,
             ),
           ),
-          ...comps.entries.map((entry) {
-            final code = entry.key;
-            final info = entry.value;
-            final isSelected = selectedCode == code;
-            final flag = info['flag'] ?? '';
-            final name = info['name'] ?? code;
+          ...competitions.map((comp) {
+            final isSelected = selectedCode == comp.code;
+            final flag = comp.flag ?? '';
+            final label = flag.isNotEmpty ? '$flag ${comp.code}' : comp.code;
 
             return Padding(
               padding: const EdgeInsets.only(right: 8),
               child: ChoiceChip(
-                label: Text('$flag $code'),
-                tooltip: name,
+                label: Text(label),
+                tooltip: comp.name,
                 selected: isSelected,
-                onSelected: (_) => onSelected(code),
+                onSelected: (_) => onSelected(comp.code),
                 selectedColor: colors.accentBlue,
                 backgroundColor: colors.card,
                 side: BorderSide(

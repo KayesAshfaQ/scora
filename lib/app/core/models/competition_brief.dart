@@ -4,6 +4,9 @@ class CompetitionBrief {
   final String code;
   final String? type;
   final String? emblem;
+  final String? country;
+  final String? flag;
+  final int? sortOrder;
 
   const CompetitionBrief({
     required this.id,
@@ -11,15 +14,21 @@ class CompetitionBrief {
     required this.code,
     this.type,
     this.emblem,
+    this.country,
+    this.flag,
+    this.sortOrder,
   });
 
   factory CompetitionBrief.fromJson(Map<String, dynamic> json) {
     return CompetitionBrief(
-      id: json['id'] as int? ?? 0,
+      id: (json['id'] as num?)?.toInt() ?? 0,
       name: json['name'] as String? ?? 'League',
       code: json['code'] as String? ?? 'UNK',
       type: json['type'] as String?,
       emblem: json['emblem'] as String?,
+      country: json['country'] as String?,
+      flag: json['flag'] as String?,
+      sortOrder: (json['sortOrder'] as num?)?.toInt(),
     );
   }
 
@@ -29,6 +38,9 @@ class CompetitionBrief {
         'code': code,
         'type': type,
         'emblem': emblem,
+        if (country != null) 'country': country,
+        if (flag != null) 'flag': flag,
+        if (sortOrder != null) 'sortOrder': sortOrder,
       };
 
   @override

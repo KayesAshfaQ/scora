@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/theme_provider.dart';
 import '../../auth/providers/auth_provider.dart';
+import '../../competitions/providers/competitions_provider.dart';
 import '../../notifications/providers/notification_provider.dart';
 import '../providers/fixtures_provider.dart';
 import '../widgets/competition_filter_chips.dart';
@@ -74,6 +75,8 @@ class FixturesPage extends StatelessWidget {
                 hasLive: provider.hasLiveMatches,
               ),
               CompetitionFilterChips(
+                competitions:
+                    context.watch<CompetitionsProvider>().competitions,
                 selectedCode: provider.selectedCompetitionCode,
                 onSelected: provider.selectCompetition,
               ),

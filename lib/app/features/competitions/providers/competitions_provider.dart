@@ -11,24 +11,42 @@ class CompetitionsProvider extends ChangeNotifier {
   bool _isLoading = false;
   String? _errorMessage;
   List<MatchModel> _matches = [];
+  List<CompetitionBrief> _competitions = [];
   StreamSubscription<List<MatchModel>>? _matchesSubscription;
+  StreamSubscription<List<CompetitionBrief>>? _competitionsSubscription;
   String? _currentCode;
 
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
   List<MatchModel> get matches => _matches;
+  List<CompetitionBrief> get competitions => _competitions;
 
-  CompetitionsProvider({required this.repository});
+  CompetitionsProvider({required this.repository}) {
+    subscribeToCompetitions();
+  }
+
+  void subscribeToCompetitions() {
+    _competitionsSubscription?.cancel();
+    _competitionsSubscription = repository.watchCompetitions().listen(
+      (data) {
+        _competitions = data;
+        notifyListeners();
+      },
+      onError: (Object error) {
+        debugPrint('Failed to watch competitions: $error');
+      },
+    );
+  }
 
   void subscribeToCompetitionMatches(
     String code, {
     bool forceRefresh = false,
   }) {
     if (!forceRefresh && _currentCode == code && _matches.isNotEmpty) return;
-    _currentCode = code;
     if (_currentCode != code) {
       _matches = [];
     }
+    _currentCode = code;
     _matchesSubscription?.cancel();
     _isLoading = true;
     _errorMessage = null;
@@ -58,6 +76,7 @@ class CompetitionsProvider extends ChangeNotifier {
 
   @override
   void dispose() {
+    _competitionsSubscription?.cancel();
     _matchesSubscription?.cancel();
     super.dispose();
   }
