@@ -109,7 +109,7 @@ void main() {
         simulatedLatency: Duration.zero,
       );
       final authService = AuthService(simulatedLatency: Duration.zero);
-      final router = AppRouter.router();
+      final router = AppRouter.router;
 
       await tester.pumpWidget(
         App(store: store, authService: authService, router: router),
