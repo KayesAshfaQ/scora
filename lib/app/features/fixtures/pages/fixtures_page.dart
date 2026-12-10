@@ -63,7 +63,8 @@ class FixturesPage extends StatelessWidget {
             tooltip: 'Refresh',
             icon: const Icon(Icons.refresh_rounded),
             onPressed: () {
-              context.read<FixturesProvider>().fetchMatches(forceRefresh: true);
+              throw Exception('Test error');
+              // context.read<FixturesProvider>().fetchMatches(forceRefresh: true);
             },
           ),
         ],

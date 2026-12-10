@@ -63,7 +63,6 @@ class DefaultFirebaseOptions {
     projectId: 'scora-65cad',
     storageBucket: 'scora-65cad.firebasestorage.app',
   );
-
   static const FirebaseOptions ios = FirebaseOptions(
     apiKey: 'AIzaSyCkYNcPS2ISe7M4pxc6HA47YI6vTwZf2uE',
     appId: '1:213390969987:ios:34002fc82eda5592a35fb6',
