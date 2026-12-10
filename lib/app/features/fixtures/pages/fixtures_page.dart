@@ -1,6 +1,7 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:scora/app/core/services/ad_service.dart';
 import 'package:scora/app/core/services/analytics_service.dart';
 
 import '../../../core/theme/app_theme.dart';
@@ -170,7 +171,11 @@ class FixturesPage extends StatelessWidget {
                 status: match.status.toApiString(),
               );
 
-              context.push('/match/${match.id}');
+              AdService.instance.onMatchOpend(
+                onContinue: () {
+                  context.push('/match/${match.id}');
+                },
+              );
             },
             onHeaderTap: () {
               context.push(
