@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
+import 'package:scora/app/core/services/analytics_service.dart';
 
 /// In-memory dummy authentication service mirroring score_app's AuthService API.
 class AuthService {
@@ -41,6 +42,7 @@ class AuthService {
       _userEmail = result.user?.email;
       _displayName = result.user?.displayName;
       _authStateController.add(_userId);
+      AnalyticsService.instance.setUserId(_userId);
       return true;
     } on FirebaseAuthException catch (e) {
       switch (e.code) {
@@ -91,7 +93,7 @@ class AuthService {
       _userEmail = user?.email;
       _displayName = user?.displayName;
       _authStateController.add(_userId);
-
+      AnalyticsService.instance.setUserId(_userId);
       return true;
     } on FirebaseAuthException catch (e) {
       // Handle specific error codes

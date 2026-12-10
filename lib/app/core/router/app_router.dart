@@ -1,4 +1,5 @@
 import 'package:go_router/go_router.dart';
+import 'package:scora/app/core/services/analytics_service.dart';
 
 import '../../features/auth/pages/sign_in_page.dart';
 import '../../features/auth/pages/sign_up_page.dart';
@@ -8,9 +9,17 @@ import '../../features/match_details/pages/match_detail_page.dart';
 import '../../features/standings/pages/standings_page.dart';
 
 class AppRouter {
-  static final router = GoRouter(
+  static GoRouter _createRouter() {
+    final observer = AnalyticsService.instance.navigatorObserver;
+    return GoRouter( 
     initialLocation: '/',
-    routes: [
+    observers: [?observer],
+    routes: _routes);
+  }
+
+  static final router = _createRouter();
+
+  static final _routes =[
       GoRoute(path: '/', builder: (context, state) => const FixturesPage()),
       GoRoute(path: '/signin', builder: (context, state) => const SignInPage()),
       GoRoute(path: '/signup', builder: (context, state) => const SignUpPage()),
@@ -39,6 +48,5 @@ class AppRouter {
           return StandingsPage(competitionCode: code);
         },
       ),
-    ],
-  );
+    ];
 }

@@ -1,6 +1,7 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:scora/app/core/services/analytics_service.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/theme_provider.dart';
@@ -27,7 +28,9 @@ class FixturesPage extends StatelessWidget {
             builder: (context, themeProvider, _) {
               final isDark = themeProvider.isDarkMode;
               return IconButton(
-                tooltip: isDark ? 'Switch to light mode' : 'Switch to dark mode',
+                tooltip: isDark
+                    ? 'Switch to light mode'
+                    : 'Switch to dark mode',
                 icon: Icon(
                   isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
                 ),
@@ -75,8 +78,9 @@ class FixturesPage extends StatelessWidget {
                 hasLive: provider.hasLiveMatches,
               ),
               CompetitionFilterChips(
-                competitions:
-                    context.watch<CompetitionsProvider>().competitions,
+                competitions: context
+                    .watch<CompetitionsProvider>()
+                    .competitions,
                 selectedCode: provider.selectedCompetitionCode,
                 onSelected: provider.selectCompetition,
               ),
@@ -95,9 +99,7 @@ class FixturesPage extends StatelessWidget {
     ScoraColors colors,
   ) {
     if (provider.isLoading && provider.allMatches.isEmpty) {
-      return Center(
-        child: CircularProgressIndicator(color: colors.accentBlue),
-      );
+      return Center(child: CircularProgressIndicator(color: colors.accentBlue));
     }
 
     if (provider.errorMessage != null && provider.allMatches.isEmpty) {
@@ -158,7 +160,17 @@ class FixturesPage extends StatelessWidget {
             key: ValueKey('comp_${entry.key.code}'),
             competition: entry.key,
             matches: entry.value,
-            onMatchTap: (match) => context.push('/match/${match.id}'),
+            onMatchTap: (match) {
+              AnalyticsService.instance.logMatchClick(
+                matchId: match.id,
+                homeTeam: match.homeTeam.name,
+                awayTeam: match.awayTeam.name,
+                competitionCode: match.competition.code,
+                status: match.status.toApiString(),
+              );
+
+              context.push('/match/${match.id}');
+            },
             onHeaderTap: () {
               context.push(
                 '/competition/${entry.key.code}',
@@ -196,8 +208,9 @@ class FixturesPage extends StatelessWidget {
                     children: [
                       CircleAvatar(
                         radius: 24,
-                        backgroundColor:
-                            colors.accentBlue.withValues(alpha: 0.16),
+                        backgroundColor: colors.accentBlue.withValues(
+                          alpha: 0.16,
+                        ),
                         child: Icon(
                           Icons.person_rounded,
                           color: colors.accentBlue,
@@ -406,10 +419,7 @@ class FixturesPage extends StatelessWidget {
                   const SizedBox(height: 16),
                   Text(
                     'Active Subscriptions: ${notifProvider.subscribedMatchIds.length} match(es), ${notifProvider.subscribedCompetitionCodes.length} league(s)',
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: colors.textMuted,
-                    ),
+                    style: TextStyle(fontSize: 13, color: colors.textMuted),
                   ),
                   const SizedBox(height: 8),
                   Text(
